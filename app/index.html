@@ -254,6 +254,7 @@ header{position:sticky}.mx{display:none;position:absolute;right:12px;top:100%;ma
 .vu{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:46px;width:min(300px,86%)}.vu i{flex:1;max-width:12px;height:6%;min-height:3px;border-radius:3px;background:linear-gradient(to top,var(--ok) 0%,var(--ok) 55%,#f5c84b 75%,#e5484d 100%);background-size:100% 46px;background-position:bottom;opacity:.35;transition:height .06s linear}
 .vlive.on .vu i{opacity:1}.vstat{font-size:14px;color:var(--muted);text-align:center;min-height:20px}.vlive.on .vstat{color:var(--text)}
 .vhelp{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(255,255,255,.03)}.vhelp summary{cursor:pointer;font-weight:600;font-size:14px}.vhelp h4{margin:10px 0 4px;font-size:13.5px}.vhelp ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}.vhelp li{margin:2px 0}.vhelp q{color:var(--text);quotes:'“' '”'}
+.vr a.vgo{animation:vgo 1s ease-in-out infinite;outline:2px solid #fff;outline-offset:2px}@keyframes vgo{50%{transform:scale(1.06)}}
 .vheard{font-size:18px;font-weight:600;margin-bottom:10px;min-height:24px}.vres{display:flex;flex-direction:column;gap:8px}.vres .vr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}.vres .vr .vn{flex:1;min-width:0}.vres .vr .vn small{display:block;color:var(--muted)}.vres .vr a{flex:none}.vres .vr.best{border-color:var(--accent)}
 .accttest:empty{display:none}.thanks{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,45,133,.06);text-align:center}.thanks h3{margin:6px 0 2px}.thanks label{display:block;text-align:left;margin-top:10px}.thanks textarea{width:100%;box-sizing:border-box;margin-top:4px}.fbbtns{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}.fbbtns .btn{min-width:140px;justify-content:center}
 .ei{display:inline-flex;width:1.15em;height:1.15em;vertical-align:-.2em;opacity:.92;flex:none}.ei svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -697,7 +698,7 @@ header{position:sticky}.mx{display:none;position:absolute;right:12px;top:100%;ma
 <script src="fbshim.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script>
-const APPV='112';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
+const APPV='113';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
 const COLORS=[['#ff2d85','Roze'],['#8b6cff','Paars'],['#3ee0a1','Groen'],['#ffb547','Oranje'],['#38c8ff','Blauw'],['#ff5a6e','Rood'],['#2ee6d6','Turquoise']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1732,7 +1733,11 @@ function voiceRun(txt){const p=P();$('#vHeard').textContent='“'+txt+'”';cons
       links=ds.map(d=>`<a class="btn ${n===0?'primary':'ghost'}" data-vdev="${i.id}|${d.id}" href="${esc(launch(crdUrl(d.crd,p.email)))}" target="_blank" rel="noopener">${esc(devLabel(p,d))} ↗</a>`).join(' ')}
     const m2=gmeta(p,i.group);return `<div class="vr ${n===0?'best':''}"><div class="vn"><b>${esc(i.name)}</b><small>${esc([...new Set([i.group!==i.name?i.group:'',m2.loc,m2.land].filter(Boolean))].join(' · '))}</small></div>${links}</div>`});
   out.innerHTML=(top.length>1?`<span class="hint">${L('Meerdere mogelijkheden, tik op de juiste:','Several matches, tap the right one:')}</span>`:'')+rows.join('');
-  if(top.length===1&&r.act==='open'){const a=out.querySelector('a[data-vdev]');if(a&&!TOUCH){const w=window.open(a.href,'_blank','noopener');if(w!==null){markVoice(a);toast(L('Verbinden met ','Connecting to ')+top[0].i.name);setTimeout(()=>$('#dlgVoice').open&&$('#dlgVoice').close(),900)}}}}
+  if(top.length===1&&r.act==='open'){const all=out.querySelectorAll('a[data-vdev]'),a=all[0];if(a&&(all.length===1||r.type)){a.classList.add('vgo');
+    if(vAutoOpen(a)){markVoice(a);toast(L('Verbinden met ','Connecting to ')+top[0].i.name);setTimeout(()=>$('#dlgVoice').open&&$('#dlgVoice').close(),900)}
+    else{a.focus();toast(L('Tik op de knop of druk op Enter om te verbinden','Tap the button or press Enter to connect'))}}}}
+function vAutoOpen(a){const ua=navigator.userActivation;if(ua&&!ua.isActive)return false;const h=a.href;
+  try{if(/^(xrdp|intent):/i.test(h)){location.href=h;return true}const w=window.open(h,'_blank');if(!w)return false;try{w.opener=null}catch(e){}return true}catch(e){return false}}
 function markVoice(a){const [iid,did]=(a.dataset.vdev||'').split('|');const it=S.items.find(x=>x.id===iid),d=it&&devsOf(it).find(x=>x.id===did);if(!d)return;const pin=getPin(d);if(pin&&navigator.clipboard)navigator.clipboard.writeText(pin).catch(()=>{});d.used=it.used=Date.now();save()}
 var VM={raf:0,an:null,st:null,ctx:null,speak:false,lv:new Array(18).fill(0)};
 function vuBuild(){const v=$('#vVu');if(!v.children.length)v.innerHTML='<i></i>'.repeat(18)}
