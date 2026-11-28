@@ -697,7 +697,7 @@ header{position:sticky}.mx{display:none;position:absolute;right:12px;top:100%;ma
 <script src="fbshim.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script>
-const APPV='108';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
+const APPV='109';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
 const COLORS=[['#ff2d85','Roze'],['#8b6cff','Paars'],['#3ee0a1','Groen'],['#ffb547','Oranje'],['#38c8ff','Blauw'],['#ff5a6e','Rood'],['#2ee6d6','Turquoise']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -761,7 +761,7 @@ function renderCbar(){const el=$('#cbar'),desk=!IS_ANDROID&&!IS_IOS;
   const c=$('#cCopy');if(c)c.onclick=()=>copy(PAGE)}
 const UNI='https://unifi.ui.com';
 function uniId(v){v=String(v||'').trim();const m=v.match(/consoles\/([^\/?#\s]+)/i);if(m)return decodeURIComponent(m[1]);return /^[0-9A-F]{20,}(:\d+)?$/i.test(v)?v:''}
-const uniNet=id=>UNI+'/consoles/'+id+'/network/default',uniProt=id=>UNI+'/consoles/'+id+'/protect/dashboard';
+const uniNet=id=>UNI+'/consoles/'+id+'/network/default',uniProt=id=>UNI+'/consoles/'+id+'/protect/dashboard/all';
 const ICO_MAP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cfd2d8" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11.5A7 7 0 0 1 19 9.5C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const ICO_WEB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cfd2d8" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>';
 const ICO_ADV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cfd2d8" stroke-width="2" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
@@ -996,7 +996,7 @@ function migrate(){let changed=false;
 function fillSelect(id,label,vals){const s=$(id),c=s.value;s.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');if(vals.includes(c))s.value=c}
 function menus(){const p=P();
   $('#btnWho').innerHTML=`${avatar(p)}<span><b>${esc(p.name)}</b><span class="em">${esc(p.email)}</span></span>`;
-  $('#allLink').href=launch(crdUrl('',p.email));{const o=$('#optAcct');if(o&&!o.dataset.b){o.dataset.b=1;o.onchange=()=>{S.acctForce=o.checked;saveQuiet();render();toast(o.checked?L('Verbinden kiest nu eerst het juiste Google-account','Connect now picks the right Google account first'):L('Verbinden opent de link direct','Connect opens the link directly'))}}if(o)o.checked=acctForce()}$('#uniLink').href=launch(UNI+'/');const isl=(p.islOn&&p.islUrl)?p.islUrl:'';$('#islLink').style.display=isl?'':'none';if(isl)$('#islLink').href=launch(isl);renderCbar();
+  $('#allLink').href=launch(crdUrl('',p.email));{const o=$('#optAcct');if(o&&!o.dataset.b){o.dataset.b=1;o.onchange=()=>{S.acctForce=o.checked;saveQuiet();render();toast(o.checked?L('Verbinden kiest nu eerst het juiste Google-account','Connect now picks the right Google account first'):L('Verbinden opent de link direct','Connect opens the link directly'))}}if(o)o.checked=acctForce()}$('#uniLink').href=UNI+'/';const isl=(p.islOn&&p.islUrl)?p.islUrl:'';$('#islLink').style.display=isl?'':'none';if(isl)$('#islLink').href=launch(isl);renderCbar();
   fillSelect('#fGroup','Alle groepen',uniq('group'));fillSelect('#fLand','Alle landen',[...new Set(mine().map(gLand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl')));fillSelect('#fLoc','Alle plaatsen',[...new Set(mine().filter(i=>!$('#fLand').value||gLand(i)===$('#fLand').value).map(gLoc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'nl')));
   $('#dlGroups').innerHTML=uniq('group').map(v=>`<option value="${esc(v)}">`).join('');
   {const pp=P();$('#dlLands').innerHTML=[...new Set(['Nederland','België','Duitsland','Frankrijk','Denemarken','Portugal','Malta','Litouwen','Verenigd Koninkrijk','Verenigde Staten',...Object.values((pp&&pp.groups)||{}).map(m=>(m.land||'').trim()).filter(Boolean)])].map(v=>`<option value="${esc(v)}">`).join('')}
@@ -1044,7 +1044,7 @@ function cardHTML(i,n,p){return `<div class="card ${n===sel&&!selMode?'sel':''} 
       <button class="star ${i.fav?'on':''}" data-act="fav" title="Favoriet">${i.fav?'★':'☆'}</button></div>
     ${i.note?`<p class="note">${esc(i.note)}</p>`:''}
     <div class="devs">${devsOf(i).map(d=>`<a class="dev ${d.crd?'':'nolink'}" draggable="true" data-act="dev" data-did="${d.id}" ${d.crd?`href="${esc(launch(crdUrl(d.crd,p.email)))}" target="_blank" rel="noopener"`:'href="#"'} title="${esc(devLabel(p,d))}${d.crd?'':' · '+L('nog geen link: tik om te plakken','no link yet: tap to paste')}">${getPin(d)&&d.crd?'<span class="k">🔑</span>':''}<span class="di">${typeIco(p,d.type)}</span><span class="dl">${esc(devLabel(p,d))}</span></a>`).join('')}${devsOf(i).length?'':`<button class="dev add" data-act="adddev" title="${L('Apparaat toevoegen','Add device')}">+</button>`}</div>
-    ${uniId(i.unifi)||!devsOf(i).some(d=>d.crd)?`<div class="tbar">${uniId(i.unifi)?`<a class="btn uni" href="${esc(launch(uniNet(uniId(i.unifi))))}" target="_blank" rel="noopener" title="UniFi Network">${ICO_NET}</a><a class="btn uni" href="${esc(launch(uniProt(uniId(i.unifi))))}" target="_blank" rel="noopener" title="UniFi Protect">${ICO_PROT}</a>`:''}${devsOf(i).some(d=>d.crd)?'':`<a class="btn soft gl" href="${esc(launch(crdUrl('',p.email)))}" target="_blank" rel="noopener"><span class="lgt">Openen bij</span>Google ↗</a>`}</div>`:''}</div>`}
+    ${uniId(i.unifi)||!devsOf(i).some(d=>d.crd)?`<div class="tbar">${uniId(i.unifi)?`<a class="btn uni" href="${esc((uniNet(uniId(i.unifi))))}" target="_blank" rel="noopener" title="UniFi Network">${ICO_NET}</a><a class="btn uni" href="${esc((uniProt(uniId(i.unifi))))}" target="_blank" rel="noopener" title="UniFi Protect">${ICO_PROT}</a>`:''}${devsOf(i).some(d=>d.crd)?'':`<a class="btn soft gl" href="${esc(launch(crdUrl('',p.email)))}" target="_blank" rel="noopener"><span class="lgt">Openen bij</span>Google ↗</a>`}</div>`:''}</div>`}
 const gkey=g=>(g||'').trim().toLowerCase();
 function gmeta(p,g){p.groups=p.groups||{};return p.groups[gkey(g)]||{}}
 function gLand(i){const p=S.profiles.find(x=>x.id===i.profile)||P();return (gmeta(p,i.group).land||'').trim()}
@@ -1722,7 +1722,7 @@ function voiceRun(txt){const p=P();$('#vHeard').textContent='“'+txt+'”';cons
   const m=voiceMatch(r.words).filter(x=>r.act!=='open'||devsOf(x.i).some(d=>d.crd));
   if(!m.length){out.innerHTML=`<span class="hint">${L('Niets gevonden voor ','Nothing found for ')}“${esc(r.words.join(' '))}”.</span>`;return}
   const top=m.filter(x=>x.sc>=m[0].sc-.01).slice(0,6);const rows=(top.length>1?top:m.slice(0,1)).map((x,n)=>{const i=x.i;let links='';
-    if(r.act==='prot'||r.act==='net'){const u=uniId(i.unifi);links=u?`<a class="btn primary" href="${esc(launch(r.act==='prot'?uniProt(u):uniNet(u)))}" target="_blank" rel="noopener">${r.act==='prot'?'Protect':'Network'} ↗</a>`:`<small>${L('geen UniFi-link','no UniFi link')}</small>`}
+    if(r.act==='prot'||r.act==='net'){const u=uniId(i.unifi);links=u?`<a class="btn primary" href="${esc((r.act==='prot'?uniProt(u):uniNet(u)))}" target="_blank" rel="noopener">${r.act==='prot'?'Protect':'Network'} ↗</a>`:`<small>${L('geen UniFi-link','no UniFi link')}</small>`}
     else{let ds=devsOf(i).filter(d=>d.crd);if(r.type){const f=ds.filter(d=>d.type===r.type);if(f.length)ds=f}
       links=ds.map(d=>`<a class="btn ${n===0?'primary':'ghost'}" data-vdev="${i.id}|${d.id}" href="${esc(launch(crdUrl(d.crd,p.email)))}" target="_blank" rel="noopener">${esc(devLabel(p,d))} ↗</a>`).join(' ')}
     const m2=gmeta(p,i.group);return `<div class="vr ${n===0?'best':''}"><div class="vn"><b>${esc(i.name)}</b><small>${esc([...new Set([i.group!==i.name?i.group:'',m2.loc,m2.land].filter(Boolean))].join(' · '))}</small></div>${links}</div>`});
