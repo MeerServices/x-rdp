@@ -697,7 +697,7 @@ header{position:sticky}.mx{display:none;position:absolute;right:12px;top:100%;ma
 <script src="fbshim.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script>
-const APPV='111';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
+const APPV='112';const KEY='xcube-rdp-v2',OLDKEY='xcube-rdp-v1',CRD='https://remotedesktop.google.com/access',BASE=CRD+'/session/';
 const COLORS=[['#ff2d85','Roze'],['#8b6cff','Paars'],['#3ee0a1','Groen'],['#ffb547','Oranje'],['#38c8ff','Blauw'],['#ff5a6e','Rood'],['#2ee6d6','Turquoise']];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1741,7 +1741,7 @@ function vuLoop(){const bars=$$('#vVu i'),n=bars.length,on=recOn;let data=null;i
     else{const c=1-Math.abs(k-(n-1)/2)/(n/2);t=VM.speak?(.25+Math.random()*.75)*(.45+.55*c):(.03+Math.random()*.08)}
     VM.lv[k]=t>VM.lv[k]?t:VM.lv[k]*.82+t*.18;bars[k].style.height=Math.max(6,Math.round(VM.lv[k]*100))+'%'}
   VM.raf=(on||VM.lv.some(x=>x>.02))?requestAnimationFrame(vuLoop):0}
-async function vuMeter(){if(IS_ANDROID||IS_IOS||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+async function vuMeter(){if(VM.noMeter||IS_ANDROID||IS_IOS||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
   try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!recOn){st.getTracks().forEach(t=>t.stop());return}
     VM.st=st;VM.ctx=new (window.AudioContext||window.webkitAudioContext)();const src=VM.ctx.createMediaStreamSource(st);VM.an=VM.ctx.createAnalyser();VM.an.fftSize=256;VM.an.smoothingTimeConstant=.6;src.connect(VM.an)}catch(e){}}
 function vuStop(){if(VM.st){VM.st.getTracks().forEach(t=>t.stop());VM.st=null}if(VM.ctx){try{VM.ctx.close()}catch(e){}VM.ctx=null}VM.an=null;VM.speak=false}
@@ -1755,14 +1755,20 @@ function voiceHelp(){const p=P(),ty=(p&&p.types||[]).map(t=>t.name).filter(Boole
   <h4>${L('Handig','Handy')}</h4><ul><li>${L('Tik op de grote microfoon om te stoppen of opnieuw te beginnen.','Tap the big microphone to stop or start again.')}</li><li>${L('Op de pc: Alt+M start de spraakopdracht.','On the PC: Alt+M starts a voice command.')}</li><li>${L('Spreek rustig en dicht bij de microfoon. Na een korte stilte gaat hij aan de slag.','Speak calmly and close to the microphone. After a short pause it gets to work.')}</li><li>${L('Werkt in Chrome en Edge. Het eerste keer vraagt de browser om de microfoon.','Works in Chrome and Edge. The first time the browser asks for the microphone.')}</li></ul>`}
 function voiceStart(){if(!SR){info(L('Spraakherkenning werkt niet in deze browser. Gebruik Chrome of Edge.','Speech recognition does not work in this browser. Use Chrome or Edge.'));return}
   if(recOn){try{rec.stop()}catch(e){}return}
-  vuBuild();voiceHelp();$('#vHeard').textContent='';$('#vRes').innerHTML='';const d=$('#dlgVoice');let seen=false;try{seen=localStorage.getItem('xrdp_vhelp')==='1'}catch(e){}$('#vHelp').open=!seen;try{localStorage.setItem('xrdp_vhelp','1')}catch(e){}
+  if(VM.retry===2)VM.retry=3;else VM.retry=0;vuBuild();voiceHelp();$('#vHeard').textContent='';$('#vRes').innerHTML='';const d=$('#dlgVoice');let seen=false;try{seen=localStorage.getItem('xrdp_vhelp')==='1'}catch(e){}$('#vHelp').open=!seen;try{localStorage.setItem('xrdp_vhelp','1')}catch(e){}
   if(!d.open)d.showModal();vSet(false,L('Microfoon starten…','Starting microphone…'));
   rec=new SR();rec.lang=S.lang==='en'?'en-US':'nl-NL';rec.interimResults=true;rec.maxAlternatives=1;let fin='';
   rec.onstart=()=>{recOn=true;$('#btnMic').classList.add('rec');vSet(true,L('Ik luister… zeg bijvoorbeeld "open NUC Antwerpen"','Listening… say e.g. "open NUC Antwerp"'));vuMeter()};
   rec.onspeechstart=rec.onsoundstart=()=>{VM.speak=true};rec.onspeechend=()=>{VM.speak=false;if(recOn)$('#vStat').textContent=L('Even verwerken…','Processing…')};
   rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}VM.speak=true;$('#vHeard').textContent='“'+t+'”'};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')info(L('X-RDP mag de microfoon niet gebruiken. Sta de microfoon toe via het slotje links van het webadres.','X-RDP may not use the microphone. Allow it via the lock icon left of the address.'));else if(e.error==='no-speech')$('#vStat').textContent=L('Ik hoorde niets.','I heard nothing.');else if(e.error!=='aborted')toast(L('Spraakfout: ','Speech error: ')+e.error)};
-  rec.onend=()=>{recOn=false;vuStop();$('#btnMic').classList.remove('rec');vSet(false,fin?'':($('#vStat').textContent===L('Ik hoorde niets.','I heard nothing.')?L('Ik hoorde niets. Tik op de microfoon om het opnieuw te proberen.','I heard nothing. Tap the microphone to try again.'):L('Tik op de microfoon om te spreken.','Tap the microphone to speak.')));if(fin){if(!d.open)d.showModal();$('#vHelp').open=false;voiceRun(fin)}};
+  rec.onerror=e=>{const er=e.error||'';VM.err=er;
+    if((er==='not-allowed'||er==='audio-capture')&&VM.st&&!VM.retry){VM.retry=1;VM.noMeter=1;return}
+    if(er==='not-allowed'){const inFrame=window.top!==window.self;info(inFrame?L('Spraak werkt niet in de Claude-versie van X-RDP: Claude geeft de microfoon niet door aan de app. Gebruik de web-app (meerservices.github.io/x-rdp/app) voor spraak.','Voice does not work in the Claude version of X-RDP: Claude does not pass the microphone to the app. Use the web app (meerservices.github.io/x-rdp/app) for voice.'):L('De browser weigert de microfoon voor spraakherkenning (melding: not-allowed). Controleer via het icoon links van het webadres of Microfoon op Toestaan staat en herlaad de pagina.','The browser refuses the microphone for speech recognition (not-allowed). Check via the icon left of the address that Microphone is set to Allow and reload the page.'))}
+    else if(er==='service-not-allowed')info(L('De spraakdienst van deze browser is niet beschikbaar (melding: service-not-allowed). Dit gebeurt in o.a. Brave, Opera, Vivaldi en soms Edge of een app-venster. Gebruik Google Chrome.','The speech service of this browser is unavailable (service-not-allowed). This happens in Brave, Opera, Vivaldi and sometimes Edge or an app window. Use Google Chrome.'));
+    else if(er==='audio-capture')info(L('Er is geen microfoon gevonden of hij is bezet door een ander programma (melding: audio-capture).','No microphone found or it is in use by another program (audio-capture).'));
+    else if(er==='network')info(L('De spraakherkenning heeft internet nodig en kon de spraakdienst niet bereiken (melding: network).','Speech recognition needs internet and could not reach the speech service (network).'));
+    else if(er==='no-speech')$('#vStat').textContent=L('Ik hoorde niets.','I heard nothing.');else if(er!=='aborted')toast(L('Spraakfout: ','Speech error: ')+er)};
+  rec.onend=()=>{recOn=false;vuStop();if(VM.retry===1&&!fin){VM.retry=2;setTimeout(()=>voiceStart(),150);return}$('#btnMic').classList.remove('rec');vSet(false,fin?'':($('#vStat').textContent===L('Ik hoorde niets.','I heard nothing.')?L('Ik hoorde niets. Tik op de microfoon om het opnieuw te proberen.','I heard nothing. Tap the microphone to try again.'):L('Tik op de microfoon om te spreken.','Tap the microphone to speak.')));if(fin){if(!d.open)d.showModal();$('#vHelp').open=false;voiceRun(fin)}};
   try{rec.start()}catch(e){toast(String(e))}}
 /* ---------- voorlezen ---------- */
 var readOn=false,readN=0,readParts=[],readBody='#helpBody';
